@@ -128,44 +128,38 @@ npm run build
 
 ---
 
-## Production Deployment Guide (Vercel + Neon PostgreSQL)
+## Production Deployment Guide (Vercel-Only)
 
-HunarSetu deploys cleanly as **two separate Vercel projects** from the same GitHub repository (`https://github.com/Krishhuu/hunarsetu`), backed by a managed **Neon PostgreSQL** database:
+HunarSetu deploys as **two separate Vercel projects** from `https://github.com/Krishhuu/hunarsetu`:
 
-### Step 1 — Create Neon PostgreSQL Database
+### Step 1 — Deploy Backend on Vercel (`backend/`)
 
-1. Sign in to [Neon](https://neon.tech) and create a new project (e.g. `hunarsetu`).
-2. Copy the **Pooled** connection string (`postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require`).
-3. Keep this URL private; you will paste it into Vercel's backend environment variables.
-
-### Step 2 — Deploy Backend on Vercel (`backend/`)
-
-1. In Vercel, click **Add New → Project** and import `Krishhuu/hunarsetu`.
+1. Vercel → **Add New → Project** → import `Krishhuu/hunarsetu`.
 2. Set **Root Directory** to `backend`.
 3. Add Environment Variables:
-   - `DATABASE_URL` = `<your Neon pooled postgresql://...?sslmode=require URL>`
    - `ENVIRONMENT` = `production`
-   - `CORS_ORIGINS` = `http://localhost:5173` *(update with your Vercel frontend URL after Step 3)*
-   - `ENABLE_DEMO_RESET` = `false` *(or `true` with a strong `DEMO_RESET_TOKEN` if needed for hackathon judging)*
-   - `DEMO_RESET_TOKEN` = `<strong-random-secret>` *(optional, required if `ENABLE_DEMO_RESET=true`)*
-4. Deploy. Verify `GET https://<your-backend>.vercel.app/api/health` returns `{"status":"ok","database":"connected",...}` (tables and the 6 demo members / 14 offers are initialized automatically if empty).
+   - `CORS_ORIGINS` = `http://localhost:5173` *(update after Step 2)*
+   - `ENABLE_DEMO_RESET` = `true` *(optional for hackathon demo)*
+   - *(No `DATABASE_URL` needed on Vercel: `VERCEL=1` automatically uses `sqlite:////tmp/hunarsetu.db`.)*
+4. Deploy and test `https://<your-backend>.vercel.app/api/health`.
 
-### Step 3 — Deploy Frontend on Vercel (`frontend/`)
+### Step 2 — Deploy Frontend on Vercel (`frontend/`)
 
-1. In Vercel, click **Add New → Project** and import `Krishhuu/hunarsetu` again.
+1. Vercel → **Add New → Project** → import `Krishhuu/hunarsetu`.
 2. Set **Root Directory** to `frontend` (Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`).
 3. Add Environment Variable:
    - `VITE_API_BASE_URL` = `https://<your-backend>.vercel.app` *(no trailing slash)*
-4. Deploy and copy your frontend URL (`https://<your-frontend>.vercel.app`).
+4. Deploy and copy `https://<your-frontend>.vercel.app`.
 
-### Step 4 — Update Backend `CORS_ORIGINS`
+### Step 3 — Update Backend `CORS_ORIGINS`
 
-1. In the **backend** Vercel project, update `CORS_ORIGINS` to `https://<your-frontend>.vercel.app`.
-2. Redeploy the backend so CORS headers allow your live frontend origin.
+1. In the **backend** Vercel project, set `CORS_ORIGINS` to `https://<your-frontend>.vercel.app`.
+2. Redeploy the backend.
 
-### Local Development Note
+### Serverless SQLite Limitation
 
-- Local development continues to use SQLite (`DATABASE_URL=sqlite:///./hunarsetu.db`) with zero extra setup.
+- On Vercel, `/tmp/hunarsetu.db` is **ephemeral per serverless instance**. Each fresh instance initializes and seeds the 6 demo members (10 credits each) and 14 offers automatically, but writes do **not** persist across cold starts, instance recycling, multiple concurrent instances, or redeployments.
+- Local development continues to use persistent `backend/hunarsetu.db` (`DATABASE_URL=sqlite:///./hunarsetu.db`).
 
 ---
 

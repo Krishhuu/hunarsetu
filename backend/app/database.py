@@ -1,41 +1,22 @@
-"""Database configuration supporting SQLite (local dev) and PostgreSQL/Neon (production)."""
+"""SQLite database configuration for local development and Vercel serverless (/tmp)."""
 
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
-from sqlalchemy.pool import NullPool
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-DEFAULT_DB_PATH = BASE_DIR / "hunarsetu.db"
+IS_VERCEL = os.getenv("VERCEL") in ("1", "true", "TRUE")
+DEFAULT_DB_PATH = Path("/tmp/hunarsetu.db") if IS_VERCEL else (BASE_DIR / "hunarsetu.db")
 
-
-def _normalize_database_url(raw_url: str) -> str:
-    """Ensure PostgreSQL URLs use the psycopg v3 driver for SQLAlchemy."""
-    url = raw_url.strip()
-    if url.startswith("postgres://"):
-        return "postgresql+psycopg://" + url[len("postgres://") :]
-    if url.startswith("postgresql://"):
-        return "postgresql+psycopg://" + url[len("postgresql://") :]
-    return url
-
-
-DATABASE_URL = _normalize_database_url(
-    os.getenv("DATABASE_URL", f"sqlite:///{DEFAULT_DB_PATH}")
-)
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DEFAULT_DB_PATH}")
 IS_SQLITE = DATABASE_URL.startswith("sqlite")
 
-engine_kwargs = {"future": True}
-if IS_SQLITE:
-    engine_kwargs["connect_args"] = {"check_same_thread": False}
-else:
-    # Serverless-friendly pooling for Neon PostgreSQL on Vercel
-    engine_kwargs["poolclass"] = NullPool
-
-engine = create_engine(DATABASE_URL, **engine_kwargs)
+connect_args = {"check_same_thread": False} if IS_SQLITE else {}
+engine = create_engine(DATABASE_URL, connect_args=connect_args, future=True)
 
 if IS_SQLITE:
     @event.listens_for(engine, "connect")
