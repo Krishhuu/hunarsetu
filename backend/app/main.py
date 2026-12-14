@@ -79,3 +79,9 @@ app.include_router(offers.router)
 app.include_router(bookings.router)
 app.include_router(wallet.router)
 app.include_router(demo.router)
+
+
+@app.get("/", tags=["health"])
+def read_root():
+    """Root endpoint for basic deployment verification."""
+    return {"app": "HunarSetu API", "status": "ok", "health": "/api/health"}
