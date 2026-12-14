@@ -50,19 +50,19 @@ Important constants:
 ## 5. Current implementation status
 Update this section as work progresses.
 
-- [ ] Project scaffold created
-- [ ] FastAPI health endpoint works
-- [ ] SQLite schema and seed data implemented
-- [ ] 12+ marketplace offers load
-- [ ] Marketplace search/filter/sort complete
-- [ ] Wallet and ledger complete
-- [ ] Booking validation complete
-- [ ] Cancellation/refunds complete
-- [ ] Mentor completion/earnings complete
-- [ ] Ratings complete
-- [ ] Dark/light theme complete
-- [ ] Reset demo complete
-- [ ] Acceptance tests pass
+- [x] Project scaffold created
+- [x] FastAPI health endpoint works
+- [x] SQLite schema and seed data implemented
+- [x] 12+ marketplace offers load
+- [x] Marketplace search/filter/sort complete
+- [x] Wallet and ledger complete
+- [x] Booking validation complete
+- [x] Cancellation/refunds complete
+- [x] Mentor completion/earnings complete
+- [x] Ratings complete
+- [x] Dark/light theme complete
+- [x] Reset demo complete
+- [x] Acceptance tests pass
 - [ ] Public deployment complete
 - [ ] Incognito and persistence checks complete
 

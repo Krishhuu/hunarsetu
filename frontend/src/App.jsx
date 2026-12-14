@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppLayout } from './components/AppLayout';
+import { ResetDemoModal } from './components/ResetDemoModal';
 import { useTheme } from './hooks/useTheme';
 import { Marketplace } from './pages/Marketplace';
 import { MentorDesk } from './pages/MentorDesk';
@@ -13,91 +14,133 @@ export default function App() {
   const { theme, toggleTheme } = useTheme();
   const [activePage, setActivePage] = useState('marketplace');
   const [healthStatus, setHealthStatus] = useState('checking');
+  const [demoResetEnabled, setDemoResetEnabled] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [resetVersion, setResetVersion] = useState(0);
   const [members, setMembers] = useState([]);
   const [selectedMemberId, setSelectedMemberId] = useState(() => {
     const saved = localStorage.getItem(MEMBER_KEY);
     return saved ? Number(saved) : null;
   });
-  const [offers, setOffers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [totalOffersCount, setTotalOffersCount] = useState(0);
+  const [loadingMembers, setLoadingMembers] = useState(true);
+  const [initialError, setInitialError] = useState(null);
+
+  const refreshContext = useCallback(async () => {
+    try {
+      const [healthRes, membersRes, offersRes] = await Promise.all([
+        api.getHealth(),
+        api.getMembers(),
+        api.getOffers(),
+      ]);
+
+      setHealthStatus(healthRes.status || 'ok');
+      setDemoResetEnabled(Boolean(healthRes.demo_reset_enabled));
+      setMembers(membersRes);
+      setTotalOffersCount(offersRes.length);
+
+      const uniqueCategories = Array.from(
+        new Set(offersRes.map((offer) => offer.category).filter(Boolean))
+      ).sort();
+      setCategories(uniqueCategories);
+
+      if (membersRes.length > 0) {
+        setSelectedMemberId((prev) => {
+          const exists = membersRes.some((m) => m.id === prev);
+          const nextId = exists ? prev : membersRes[0].id;
+          localStorage.setItem(MEMBER_KEY, String(nextId));
+          return nextId;
+        });
+      }
+    } catch (err) {
+      setHealthStatus('error');
+      setInitialError(err.message || 'Unable to connect to backend API');
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function loadInitialData() {
-      setLoading(true);
-      setError(null);
-      try {
-        const [healthRes, membersRes, offersRes] = await Promise.all([
-          api.getHealth(),
-          api.getMembers(),
-          api.getOffers(),
-        ]);
-
-        if (cancelled) return;
-
-        setHealthStatus(healthRes.status || 'ok');
-        setMembers(membersRes);
-        setOffers(offersRes);
-
-        if (membersRes.length > 0) {
-          setSelectedMemberId((prev) => {
-            const exists = membersRes.some((m) => m.id === prev);
-            const nextId = exists ? prev : membersRes[0].id;
-            localStorage.setItem(MEMBER_KEY, String(nextId));
-            return nextId;
-          });
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setHealthStatus('error');
-          setError(err.message || 'Unable to connect to backend API');
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+    async function init() {
+      setLoadingMembers(true);
+      setInitialError(null);
+      await refreshContext();
+      if (!cancelled) {
+        setLoadingMembers(false);
       }
     }
 
-    loadInitialData();
+    init();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshContext]);
 
   const handleSelectMember = (memberId) => {
     setSelectedMemberId(memberId);
     localStorage.setItem(MEMBER_KEY, String(memberId));
   };
 
+  const handleResetSuccess = async () => {
+    localStorage.removeItem(MEMBER_KEY);
+    await refreshContext();
+    setResetVersion((v) => v + 1);
+  };
+
   const selectedMember = members.find((m) => m.id === selectedMemberId) || null;
 
   return (
-    <AppLayout
-      activePage={activePage}
-      onNavigate={setActivePage}
-      members={members}
-      selectedMember={selectedMember}
-      onSelectMember={handleSelectMember}
-      loadingMembers={loading}
-      theme={theme}
-      onToggleTheme={toggleTheme}
-      healthStatus={healthStatus}
-    >
-      {activePage === 'marketplace' && (
-        <Marketplace
-          offers={offers}
-          loading={loading}
-          error={error}
-          selectedMember={selectedMember}
-          healthStatus={healthStatus}
+    <>
+      <AppLayout
+        activePage={activePage}
+        onNavigate={setActivePage}
+        members={members}
+        selectedMember={selectedMember}
+        onSelectMember={handleSelectMember}
+        loadingMembers={loadingMembers}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        healthStatus={healthStatus}
+        demoResetEnabled={demoResetEnabled}
+        onOpenResetModal={() => setShowResetModal(true)}
+      >
+        {activePage === 'marketplace' && (
+          <Marketplace
+            key={`marketplace-${resetVersion}`}
+            categories={categories}
+            totalOffersCount={totalOffersCount}
+            selectedMember={selectedMember}
+            healthStatus={healthStatus}
+            initialError={initialError}
+            onBookingSuccess={refreshContext}
+          />
+        )}
+        {activePage === 'wallet' && (
+          <Wallet key={`wallet-${resetVersion}`} selectedMember={selectedMember} />
+        )}
+        {activePage === 'sessions' && (
+          <MySessions
+            key={`sessions-${resetVersion}`}
+            selectedMember={selectedMember}
+            onDataChange={refreshContext}
+          />
+        )}
+        {activePage === 'mentor-desk' && (
+          <MentorDesk
+            key={`mentor-${resetVersion}`}
+            selectedMember={selectedMember}
+            onDataChange={refreshContext}
+          />
+        )}
+      </AppLayout>
+
+      {showResetModal && (
+        <ResetDemoModal
+          onClose={() => setShowResetModal(false)}
+          onResetSuccess={handleResetSuccess}
         />
       )}
-      {activePage === 'wallet' && <Wallet selectedMember={selectedMember} />}
-      {activePage === 'sessions' && <MySessions selectedMember={selectedMember} />}
-      {activePage === 'mentor-desk' && <MentorDesk selectedMember={selectedMember} />}
-    </AppLayout>
+    </>
   );
 }

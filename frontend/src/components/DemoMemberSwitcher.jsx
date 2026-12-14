@@ -16,7 +16,7 @@ export function DemoMemberSwitcher({ members, selectedMemberId, onSelectMember, 
         value={selectedMemberId ?? ''}
         onChange={(e) => onSelectMember(Number(e.target.value))}
         disabled={loading || members.length === 0}
-        className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm font-medium text-stone-900 shadow-xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+        className="max-w-[130px] truncate rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-900 shadow-xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-w-none sm:px-2.5 sm:text-sm"
       >
         {members.length === 0 ? (
           <option value="">Loading members...</option>
