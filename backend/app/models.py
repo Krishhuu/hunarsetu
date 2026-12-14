@@ -93,6 +93,7 @@ class Booking(Base):
             "slot_id",
             unique=True,
             sqlite_where=text("status IN ('Booked', 'Completed')"),
+            postgresql_where=text("status IN ('Booked', 'Completed')"),
         ),
     )
 

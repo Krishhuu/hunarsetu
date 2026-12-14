@@ -39,6 +39,13 @@ def _begin_immediate(db: Session) -> None:
         db.execute(text("BEGIN IMMEDIATE"))
 
 
+def _lock_row(query, db: Session):
+    """Apply SELECT ... FOR UPDATE on PostgreSQL; no-op on SQLite."""
+    if db.bind is not None and db.bind.dialect.name == "postgresql":
+        return query.with_for_update()
+    return query
+
+
 def _generate_booking_code(db: Session) -> str:
     """Generate a unique human-readable booking ID like HS-A1B2C3."""
     for _ in range(10):
@@ -67,14 +74,17 @@ def create_booking(
     _begin_immediate(db)
 
     try:
-        learner = db.query(Member).filter(Member.id == member_id).first()
+        learner = _lock_row(db.query(Member).filter(Member.id == member_id), db).first()
         if not learner:
             raise HTTPException(status_code=404, detail="Selected member does not exist.")
 
         slot = (
-            db.query(Slot)
-            .options(joinedload(Slot.offer).joinedload(Offer.mentor))
-            .filter(Slot.id == slot_id)
+            _lock_row(
+                db.query(Slot)
+                .options(joinedload(Slot.offer).joinedload(Offer.mentor))
+                .filter(Slot.id == slot_id),
+                db,
+            )
             .first()
         )
         if not slot:
