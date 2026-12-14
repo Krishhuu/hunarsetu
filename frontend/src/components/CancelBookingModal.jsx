@@ -80,15 +80,15 @@ export function CancelBookingModal({ booking, memberId, onClose, onCancelled }) 
       aria-modal="true"
       aria-labelledby="cancel-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="hs-modal-enter max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--line)] bg-[var(--card-bg)] p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
               {result ? 'Session Cancelled' : 'Confirm Cancellation'}
             </p>
             <h2
               id="cancel-modal-title"
-              className="mt-1 text-lg font-bold text-stone-900 dark:text-zinc-100"
+              className="mt-1 text-lg font-bold text-[var(--ink)]"
             >
               {booking.offer_title}
             </h2>
@@ -98,7 +98,7 @@ export function CancelBookingModal({ booking, memberId, onClose, onCancelled }) 
             onClick={onClose}
             disabled={submitting}
             aria-label="Close cancellation dialog"
-            className="rounded-lg p-1.5 text-stone-500 transition hover:bg-stone-100 hover:text-stone-800 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="rounded-full p-1.5 text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--ink)] disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -106,7 +106,7 @@ export function CancelBookingModal({ booking, memberId, onClose, onCancelled }) 
 
         {result ? (
           <div className="mt-5 space-y-4">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/40">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/40">
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <div className="space-y-1 text-sm text-emerald-900 dark:text-emerald-200">
@@ -121,55 +121,53 @@ export function CancelBookingModal({ booking, memberId, onClose, onCancelled }) 
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+              className="w-full rounded-full bg-[var(--ink)] px-5 py-2.5 text-sm font-semibold text-[var(--background)] transition hover:bg-[var(--accent)] hover:text-white"
             >
               Done
             </button>
           </div>
         ) : loading ? (
           <div className="mt-5 space-y-3">
-            <div className="h-24 animate-pulse rounded-xl bg-stone-100 dark:bg-zinc-800" />
-            <div className="h-10 animate-pulse rounded-xl bg-stone-100 dark:bg-zinc-800" />
+            <div className="h-24 animate-pulse rounded-2xl bg-[var(--surface)]" />
+            <div className="h-10 animate-pulse rounded-2xl bg-[var(--surface)]" />
           </div>
         ) : (
           <div className="mt-5 space-y-4">
             {preview && (
               <>
-                <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+                <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                   <span>{preview.policy_note}</span>
                 </div>
 
-                <div className="space-y-2 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm dark:border-zinc-800 dark:bg-zinc-950/60">
+                <div className="space-y-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-stone-600 dark:text-zinc-400">Session start</span>
-                    <span className="font-medium text-stone-900 dark:text-zinc-100">
+                    <span className="text-[var(--muted)]">Session start</span>
+                    <span className="font-medium text-[var(--ink)]">
                       {formatDateTime(preview.slot_start_at)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-stone-600 dark:text-zinc-400">Credits originally paid</span>
-                    <span className="font-medium text-stone-900 dark:text-zinc-100">
-                      {preview.credits_paid} credits
-                    </span>
+                    <span className="text-[var(--muted)]">Credits originally paid</span>
+                    <span className="font-medium text-[var(--ink)]">{preview.credits_paid} credits</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-stone-600 dark:text-zinc-400">Refund amount</span>
-                    <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                    <span className="text-[var(--muted)]">Refund amount</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
                       +{preview.refund_amount} credits
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-stone-600 dark:text-zinc-400">Credits not refunded</span>
+                    <span className="text-[var(--muted)]">Credits not refunded</span>
                     <span className="font-medium text-red-600 dark:text-red-400">
                       {preview.non_refunded_amount} credits
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-stone-200 pt-2 dark:border-zinc-800">
-                    <span className="font-semibold text-stone-900 dark:text-zinc-100">
+                  <div className="flex items-center justify-between gap-2 border-t border-[var(--line)] pt-2.5">
+                    <span className="font-semibold text-[var(--ink)]">
                       Final wallet balance after refund
                     </span>
-                    <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
                       {preview.balance_after_refund} credits
                     </span>
                   </div>
@@ -180,7 +178,7 @@ export function CancelBookingModal({ booking, memberId, onClose, onCancelled }) 
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+                className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
@@ -192,7 +190,7 @@ export function CancelBookingModal({ booking, memberId, onClose, onCancelled }) 
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
-                className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:bg-[var(--surface-2)] disabled:opacity-50"
               >
                 Keep Session
               </button>
@@ -201,7 +199,7 @@ export function CancelBookingModal({ booking, memberId, onClose, onCancelled }) 
                   type="button"
                   onClick={handleConfirmCancel}
                   disabled={submitting}
-                  className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50"
+                  className="rounded-full bg-red-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50"
                 >
                   {submitting ? 'Cancelling...' : 'Confirm Cancellation'}
                 </button>

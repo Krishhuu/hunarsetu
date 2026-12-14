@@ -114,6 +114,7 @@ export default function App() {
             healthStatus={healthStatus}
             initialError={initialError}
             onBookingSuccess={refreshContext}
+            onNavigate={setActivePage}
           />
         )}
         {activePage === 'wallet' && (

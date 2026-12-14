@@ -3,7 +3,6 @@ import {
   AlertCircle,
   Ban,
   Calendar,
-  CalendarCheck,
   CheckCircle2,
   Clock,
   Coins,
@@ -13,19 +12,20 @@ import {
 } from 'lucide-react';
 import { CancelBookingModal } from '../components/CancelBookingModal';
 import { EmptyState } from '../components/EmptyState';
+import { Reveal } from '../components/Reveal';
 import { api } from '../services/api';
 
 const STATUS_BADGES = {
   Booked: {
-    style: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
+    style: 'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-300',
     icon: Clock,
   },
   Completed: {
-    style: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+    style: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300',
     icon: CheckCircle2,
   },
   Cancelled: {
-    style: 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300',
+    style: 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300',
     icon: Ban,
   },
 };
@@ -65,7 +65,6 @@ export function MySessions({ selectedMember, onDataChange }) {
   const [error, setError] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
 
-  // Per-booking rating state: { [bookingId]: score }
   const [ratingDrafts, setRatingDrafts] = useState({});
   const [submittingRatingId, setSubmittingRatingId] = useState(null);
   const [ratingErrors, setRatingErrors] = useState({});
@@ -148,71 +147,76 @@ export function MySessions({ selectedMember, onDataChange }) {
     activeTab === 'All' ? bookings : bookings.filter((b) => b.status === activeTab);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-            <CalendarCheck className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-stone-900 dark:text-zinc-100">My Sessions</h1>
-            <p className="text-sm text-stone-500 dark:text-zinc-400">
-              Learner sessions for <strong>{selectedMember.name}</strong>
+    <div className="space-y-7">
+      <Reveal>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+              Session Lifecycle
+            </p>
+            <h1 className="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+              My Sessions
+            </h1>
+            <p className="text-sm text-[var(--muted)]">
+              Learner bookings, cancellations, and ratings for{' '}
+              <span className="font-medium text-[var(--ink)]">{selectedMember.name}</span>.
             </p>
           </div>
-        </div>
 
-        <button
-          type="button"
-          onClick={() => fetchBookings()}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-xs transition hover:bg-stone-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 sm:self-auto"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => fetchBookings()}
+            disabled={loading}
+            className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:bg-[var(--surface-2)] disabled:opacity-50 sm:self-auto"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
+      </Reveal>
 
       {/* Filter Tabs */}
-      <div
-        role="tablist"
-        aria-label="Session status filter"
-        className="flex flex-wrap gap-2 rounded-2xl border border-stone-200 bg-white p-2 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        {TABS.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                isActive
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-stone-600 hover:bg-stone-100 dark:text-zinc-300 dark:hover:bg-zinc-800'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] ${
+      <Reveal delay={40}>
+        <div
+          role="tablist"
+          aria-label="Session status filter"
+          className="inline-flex flex-wrap gap-1.5 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-1.5"
+        >
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 ${
                   isActive
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-stone-100 text-stone-700 dark:bg-zinc-800 dark:text-zinc-300'
+                    ? 'bg-[var(--ink)] text-[var(--background)] shadow-xs'
+                    : 'text-[var(--foreground)] hover:bg-[var(--surface-2)]'
                 }`}
               >
-                {counts[tab.id]}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                <span>{tab.label}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] ${
+                    isActive
+                      ? 'bg-[var(--accent)] text-white'
+                      : 'bg-[var(--background)] text-[var(--muted)]'
+                  }`}
+                >
+                  {counts[tab.id]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Reveal>
 
       {error && (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
@@ -221,7 +225,7 @@ export function MySessions({ selectedMember, onDataChange }) {
           <button
             type="button"
             onClick={() => fetchBookings()}
-            className="self-start rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 sm:self-auto"
+            className="self-start rounded-full bg-red-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 sm:self-auto"
           >
             Retry
           </button>
@@ -229,11 +233,11 @@ export function MySessions({ selectedMember, onDataChange }) {
       )}
 
       {loading ? (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="h-32 animate-pulse rounded-2xl border border-stone-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+              className="h-32 animate-pulse rounded-3xl border border-[var(--line)] bg-[var(--surface)]"
             />
           ))}
         </div>
@@ -258,34 +262,34 @@ export function MySessions({ selectedMember, onDataChange }) {
             return (
               <article
                 key={booking.id}
-                className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+                className="hs-card-3d rounded-3xl border border-[var(--line)] bg-[var(--card-bg)] p-6 hover:border-[var(--accent)]/50"
               >
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="space-y-2">
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-stone-100 px-2 py-0.5 font-mono text-xs font-bold text-stone-700 dark:bg-zinc-800 dark:text-zinc-300">
+                      <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-0.5 font-mono text-[11px] font-semibold text-[var(--ink)]">
                         {booking.booking_code}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusCfg.style}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusCfg.style}`}
                       >
                         <StatusIcon className="h-3 w-3" />
                         {booking.status}
                       </span>
                     </div>
 
-                    <h2 className="text-lg font-semibold text-stone-900 dark:text-zinc-100">
+                    <h2 className="text-lg font-semibold tracking-tight text-[var(--ink)]">
                       {booking.offer_title}
                     </h2>
 
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-stone-600 dark:text-zinc-400">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--muted)]">
                       <span className="inline-flex items-center gap-1.5">
                         <User className="h-3.5 w-3.5" />
-                        Mentor: <strong>{booking.mentor_name}</strong>
+                        Mentor: <strong className="text-[var(--ink)]">{booking.mentor_name}</strong>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <User className="h-3.5 w-3.5" />
-                        Learner: <strong>{booking.learner_name}</strong>
+                        Learner: <strong className="text-[var(--ink)]">{booking.learner_name}</strong>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <Calendar className="h-3.5 w-3.5" />
@@ -295,8 +299,8 @@ export function MySessions({ selectedMember, onDataChange }) {
                         <Clock className="h-3.5 w-3.5" />
                         {formatSessionTimeRange(booking.slot_start_at, booking.slot_end_at)} ({booking.duration_minutes} min)
                       </span>
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                        <Coins className="h-3.5 w-3.5" />
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
+                        <Coins className="h-3.5 w-3.5 text-[var(--accent)]" />
                         {booking.credit_cost} {booking.credit_cost === 1 ? 'credit' : 'credits'} paid
                       </span>
                     </div>
@@ -308,22 +312,22 @@ export function MySessions({ selectedMember, onDataChange }) {
                       <button
                         type="button"
                         onClick={() => setCancelTarget(booking)}
-                        className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500/30 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70"
+                        className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500/30 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70"
                       >
                         Cancel Session
                       </button>
                     )}
 
                     {booking.status === 'Completed' && booking.rating_score !== null && (
-                      <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
-                        <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+                        <Star className="h-4 w-4 fill-[var(--accent-from)] text-[var(--accent-from)]" />
                         <span>Rated {booking.rating_score} / 5</span>
                       </div>
                     )}
 
                     {booking.status === 'Completed' && booking.rating_score === null && (
-                      <div className="flex flex-col items-start gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3 dark:border-zinc-800 dark:bg-zinc-950/60 lg:items-end">
-                        <span className="text-xs font-medium text-stone-700 dark:text-zinc-300">
+                      <div className="flex flex-col items-start gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3.5 lg:items-end">
+                        <span className="text-xs font-medium text-[var(--ink)]">
                           Rate this completed session
                         </span>
                         <div className="flex items-center gap-2">
@@ -341,8 +345,8 @@ export function MySessions({ selectedMember, onDataChange }) {
                                 <Star
                                   className={`h-5 w-5 ${
                                     star <= draftScore
-                                      ? 'fill-amber-400 text-amber-500'
-                                      : 'text-stone-300 dark:text-zinc-600'
+                                      ? 'fill-[var(--accent-from)] text-[var(--accent-from)]'
+                                      : 'text-[var(--subtle)]'
                                   }`}
                                 />
                               </button>
@@ -352,7 +356,7 @@ export function MySessions({ selectedMember, onDataChange }) {
                             type="button"
                             disabled={submittingRatingId === booking.id}
                             onClick={() => handleRateSubmit(booking.id)}
-                            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                            className="rounded-full bg-[var(--ink)] px-3.5 py-1.5 text-xs font-semibold text-[var(--background)] transition hover:bg-[var(--accent)] hover:text-white disabled:opacity-50"
                           >
                             {submittingRatingId === booking.id ? 'Saving...' : 'Submit Rating'}
                           </button>
