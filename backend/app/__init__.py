@@ -1,0 +1,1 @@
+"""HunarSetu backend application package."""
